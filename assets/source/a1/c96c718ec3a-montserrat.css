@@ -1,0 +1,89 @@
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Thin'), local('Montserrat-Thin'),
+    url("../83/c83b024dffd-Montserrat-Thin.woff2") format('woff2'),
+    url("../e4/5f6e8f2686b-Montserrat-Thin.woff") format('woff'),
+    url("../d2/995f4a3b4c2-Montserrat-Thin.ttf") format('truetype');
+font-weight: 100;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat ExtraLight'), local('Montserrat-ExtraLight'),
+    url("../3b/58aee95853a-Montserrat-ExtraLight.woff2") format('woff2'),
+    url("../81/5ed4525704f-Montserrat-ExtraLight.woff") format('woff'),
+    url("../4f/f66cf617db0-Montserrat-ExtraLight.ttf") format('truetype');
+font-weight: 200;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Light'), local('Montserrat-Light'),
+    url("../fd/08bdb139fe8-Montserrat-Light.woff2") format('woff2'),
+    url("../c9/4a278171ba5-Montserrat-Light.woff") format('woff'),
+    url("e8a157b4e9b-Montserrat-Light.ttf") format('truetype');
+font-weight: 300;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Regular'), local('Montserrat-Regular'),
+    url("../3d/171d0f87873-Montserrat-Regular.woff2") format('woff2'),
+    url("../54/8b36df36656-Montserrat-Regular.woff") format('woff'),
+    url("../8e/060f8148427-Montserrat-Regular.ttf") format('truetype');
+font-weight: normal;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Medium'), local('Montserrat-Medium'),
+    url("../fa/37adb715640-Montserrat-Medium.woff2") format('woff2'),
+    url("../bf/50a2df2d330-Montserrat-Medium.woff") format('woff'),
+    url("../d9/78ee518638b-Montserrat-Medium.ttf") format('truetype');
+font-weight: 500;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat SemiBold'), local('Montserrat-SemiBold'),
+    url("../dd/6342fa7d296-Montserrat-SemiBold.woff2") format('woff2'),
+    url("../65/ab611208b19-Montserrat-SemiBold.woff") format('woff'),
+    url("../08/74721cae6c8-Montserrat-SemiBold.ttf") format('truetype');
+font-weight: 600;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Bold'), local('Montserrat-Bold'),
+    url("../55/7562dbca67a-Montserrat-Bold.woff2") format('woff2'),
+    url("../eb/fdb3df25e0b-Montserrat-Bold.woff") format('woff'),
+    url("../e6/27a05eb7fb9-Montserrat-Bold.ttf") format('truetype');
+font-weight: bold;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat ExtraBold'), local('Montserrat-ExtraBold'),
+    url("../73/0833a188de4-Montserrat-ExtraBold.woff2") format('woff2'),
+    url("../f8/7c6d5568049-Montserrat-ExtraBold.woff") format('woff'),
+    url("../dd/62a4c4ed1a7-Montserrat-ExtraBold.ttf") format('truetype');
+font-weight: 800;
+font-style: normal;
+}
+
+@font-face {
+font-family: 'Montserrat';
+src: local('Montserrat Black'), local('Montserrat-Black'),
+    url("../44/a2fb3b2b331-Montserrat-Black.woff2") format('woff2'),
+    url("../a6/de96c7427b5-Montserrat-Black.woff") format('woff'),
+    url("../90/e8336251bcd-Montserrat-Black.ttf") format('truetype');
+font-weight: 900;
+font-style: normal;
+}

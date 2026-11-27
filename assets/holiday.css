@@ -1,0 +1,82 @@
+.holiday-decoration {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.holiday-original-hidden {
+  opacity: 0 !important;
+}
+
+.holiday-decoration[hidden] {
+  display: none;
+}
+
+.holiday-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html:has(body[data-holiday-site]) {
+  overflow-x: clip;
+}
+
+.holiday-form-status {
+  grid-column: 1 / -1;
+  margin: .5rem 0 0;
+  font: inherit;
+  color: inherit;
+}
+
+[data-holiday-site="estrada"] .header-main,
+[data-holiday-site="estrada"] .navbar-main,
+[data-holiday-site="estrada"] .icon-scroll,
+[data-holiday-site="estrada"] .ms-slider_pagination {
+  opacity: 1;
+  transform: none;
+}
+
+[data-holiday-site="estrada"] .main-screen .ms-slider {
+  height: 460px;
+  transform: none;
+}
+
+[data-holiday-site="estrada"] .main-screen .ms-slider_item {
+  opacity: 1;
+}
+
+[data-holiday-site="estrada"] .loader {
+  display: none;
+}
+
+@media (max-width: 1349px) {
+  [data-holiday-site="estrada"] .main-screen .ms-slider { height: 410px; }
+}
+
+@media (min-width: 1600px) {
+  [data-holiday-site="estrada"] .main-screen .ms-slider { height: 596px; }
+}
+
+@media (min-width: 1200px) and (max-width: 1480px) {
+  [data-holiday-site="gso"] .header_wrap { padding-right: 12px; }
+  [data-holiday-site="gso"] .nav_item { padding-inline: 4px; }
+  [data-holiday-site="gso"] .nav_link { padding-inline: 6px; }
+}
+
+.holiday-service-name {
+  display: inline-block;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  color: #1563a5;
+}
+

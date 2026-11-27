@@ -1,0 +1,243 @@
+(() => {
+  'use strict';
+
+  const site = document.body.dataset.holidaySite;
+  if (!site) return;
+
+  const brand = {
+    gso: { selector: 'header .h-logo_img', file: 'gso-garland.png', nativeWidth: 291, referenceWidth: 294, x: -1, afterLogo: true },
+    estrada: { selector: 'header .h-logo_img', file: 'estrada-sign.png', nativeWidth: 250, referenceWidth: 216.6, x: -18.7, y: -18, replace: true },
+    tower: { selector: 'header .logo-img img', file: 'tower-ornaments.png', nativeWidth: 169, referenceWidth: 80, x: -28, y: -10, replace: true },
+  }[site];
+
+  function imageBox(image) {
+    const box = image.getBoundingClientRect();
+    const ratio = image.naturalWidth / image.naturalHeight;
+    if (!ratio || !box.height) return box;
+    const width = Math.min(box.width, box.height * ratio);
+    const height = width / ratio;
+    return { width, height, left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2 };
+  }
+
+  function mountBrand() {
+    if (!brand) return;
+    document.querySelectorAll(brand.selector).forEach(original => {
+      const host = original.closest('a') || original.parentElement;
+      if (!host) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.style.overflow = 'visible';
+      const decoration = new Image();
+      decoration.className = 'holiday-decoration';
+      decoration.alt = '';
+      decoration.setAttribute('aria-hidden', 'true');
+      decoration.hidden = true;
+
+      let nextLayout;
+      function layout() {
+        nextLayout = 0;
+        const originalBox = imageBox(original);
+        const hostBox = host.getBoundingClientRect();
+        if (!originalBox.width || !hostBox.width || !decoration.naturalWidth) {
+          decoration.hidden = true;
+          original.classList.remove('holiday-original-hidden');
+          return;
+        }
+        const parentScale = host.offsetWidth ? hostBox.width / host.offsetWidth : 1;
+        const size = originalBox.width / brand.referenceWidth;
+        const offsetY = brand.afterLogo ? originalBox.height + size : brand.y * size;
+        decoration.style.left = `${(originalBox.left - hostBox.left + brand.x * size) / parentScale - host.clientLeft}px`;
+        decoration.style.top = `${(originalBox.top - hostBox.top + offsetY) / parentScale - host.clientTop}px`;
+        decoration.style.width = `${brand.nativeWidth * size / parentScale}px`;
+        decoration.hidden = false;
+        original.classList.toggle('holiday-original-hidden', Boolean(brand.replace));
+      }
+
+      function requestLayout() {
+        if (!nextLayout) nextLayout = requestAnimationFrame(layout);
+      }
+
+      decoration.addEventListener('load', requestLayout);
+      original.addEventListener('load', requestLayout);
+      decoration.src = `../assets/art/${brand.file}`;
+      host.append(decoration);
+      new ResizeObserver(requestLayout).observe(original);
+      window.addEventListener('resize', requestLayout, { passive: true });
+      window.addEventListener('scroll', requestLayout, { passive: true });
+      requestLayout();
+    });
+  }
+
+  function restrictPreviewForms() {
+    document.addEventListener('submit', event => {
+      if (!event.target.matches('form[data-holiday-demo-form]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      let status = event.target.querySelector('.holiday-form-status');
+      if (!status) {
+        status = document.createElement('p');
+        status.className = 'holiday-form-status';
+        status.setAttribute('role', 'status');
+        const link = document.createElement('a');
+        link.href = document.body.dataset.origin;
+        link.textContent = 'Открыть форму на сайте';
+        status.append(link);
+        event.target.append(status);
+      }
+    }, true);
+  }
+
+  const planes = [
+    { share: .5, low: 2, high: 4.3, fall: 17, sway: 7, opacity: .53, flake: false },
+    { share: .35, low: 5, high: 10, fall: 31, sway: 11, opacity: .82, flake: true },
+    { share: .15, low: 11, high: 19, fall: 49, sway: 16, opacity: .85, flake: true },
+  ];
+  const shades = {
+    ice: ['#a3c9df', '#f6fbff'],
+    white: ['#ffffff', '#849db5'],
+    stage: ['#fff4ff', '#795e82'],
+    tower: ['#eefaff', '#557e9b'],
+  };
+
+  function makeSprite(colors, flake) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    const ink = sprite.getContext('2d');
+    ink.translate(32, 32);
+    ink.lineCap = 'round';
+    ink.lineJoin = 'round';
+    if (!flake) {
+      ink.fillStyle = colors[0];
+      ink.beginPath();
+      ink.arc(0, 0, 23, 0, Math.PI * 2);
+      ink.fill();
+      return sprite;
+    }
+    const pattern = new Path2D();
+    for (let arm = 0; arm < 6; arm++) {
+      const angle = arm * Math.PI / 3;
+      const point = (x, y) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)];
+      pattern.moveTo(0, 0);
+      pattern.lineTo(...point(0, -25));
+      pattern.moveTo(...point(-7.5, -15));
+      pattern.lineTo(...point(0, -20.2));
+      pattern.lineTo(...point(7.5, -15));
+      pattern.moveTo(...point(-5.3, -7));
+      pattern.lineTo(...point(0, -11.5));
+      pattern.lineTo(...point(5.3, -7));
+    }
+    ink.strokeStyle = colors[1];
+    ink.globalAlpha = .67;
+    ink.lineWidth = 6;
+    ink.stroke(pattern);
+    ink.strokeStyle = colors[0];
+    ink.globalAlpha = 1;
+    ink.lineWidth = 3.5;
+    ink.stroke(pattern);
+    return sprite;
+  }
+
+  function mountSnow() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'holiday-snow';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.append(canvas);
+    const ink = canvas.getContext('2d');
+    if (!ink) return;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const sprites = new Map(Object.entries(shades).map(([type, colors]) => [type, [makeSprite(colors, false), makeSprite(colors, true)]]));
+    const hero = document.querySelector('.main-screen, .slider_area');
+    const footer = document.querySelector('footer, .footer');
+    const towerNotice = site === 'tower' ? document.querySelector('.slider_area + .container') : null;
+    const logo = brand ? document.querySelector(brand.selector) : null;
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let frame = 0;
+    let lastTime = 0;
+
+    function particle(plane, initial) {
+      return {
+        plane, x: Math.random() * width, y: initial ? Math.random() * height : -25,
+        size: plane.low + Math.random() * (plane.high - plane.low),
+        speed: plane.fall * (.72 + Math.random() * .58),
+        angle: Math.random() * Math.PI, spin: (Math.random() - .5) * .48,
+        phase: Math.random() * 6.28, drift: (Math.random() - .5) * 2,
+        opacity: plane.opacity * (.62 + Math.random() * .38),
+      };
+    }
+
+    function resize() {
+      width = document.documentElement.clientWidth;
+      height = window.innerHeight;
+      const density = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      ink.setTransform(density, 0, 0, density, 0, 0);
+      const total = Math.max(23, Math.min(84, Math.round(width * height / 20000)));
+      particles = planes.flatMap(plane => Array.from({ length: Math.round(total * plane.share) }, () => particle(plane, true)));
+      draw(0, false);
+    }
+
+    function draw(seconds, moving) {
+      ink.clearRect(0, 0, width, height);
+      const logoBox = logo?.getBoundingClientRect();
+      const heroBox = hero?.getBoundingClientRect();
+      const footerTop = footer?.getBoundingClientRect().top ?? Infinity;
+      const notice = towerNotice?.getBoundingClientRect();
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (moving) {
+          p.y += p.speed * seconds;
+          p.phase += seconds * (.8 + p.speed / 90);
+          p.x += (p.drift * 3 + Math.sin(p.phase) * p.plane.sway) * seconds;
+          p.angle += p.spin * seconds;
+          if (p.y > height + 24) particles[i] = particle(p.plane, false);
+          if (p.x < -22) p.x = width + 18;
+          if (p.x > width + 22) p.x = -18;
+        }
+        if (logoBox && p.x >= logoBox.left - 7 && p.x <= logoBox.right + 7 && p.y >= logoBox.top - 7 && p.y <= logoBox.bottom + 21) continue;
+        if (site === 'gso' && width > 768 && p.x < 79) continue;
+        if (site === 'estrada' && width > 768 && p.x < 79) continue;
+        let palette = site === 'estrada' ? 'stage' : site === 'tower' ? 'tower' : 'ice';
+        if (site === 'gso' && (p.y >= footerTop || (heroBox && p.y >= heroBox.top && p.y < heroBox.top + heroBox.height * .54))) palette = 'white';
+        if (site === 'tower' && notice && p.y > notice.top && p.y < notice.bottom) palette = 'ice';
+        const sprite = sprites.get(palette)[p.plane.flake ? 1 : 0];
+        ink.globalAlpha = p.opacity * (moving ? 1 : .55);
+        ink.save();
+        ink.translate(p.x, p.y);
+        if (p.plane.flake) ink.rotate(p.angle);
+        ink.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+        ink.restore();
+      }
+      ink.globalAlpha = 1;
+    }
+
+    function tick(time) {
+      const seconds = lastTime ? Math.min((time - lastTime) / 1000, .05) : 0;
+      lastTime = time;
+      draw(seconds, true);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function syncMotion() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+      canvas.dataset.motion = document.hidden || reduceMotion.matches ? 'paused' : 'playing';
+      if (canvas.dataset.motion === 'playing') frame = requestAnimationFrame(tick);
+      else draw(0, false);
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', () => { if (reduceMotion.matches) draw(0, false); }, { passive: true });
+    document.addEventListener('visibilitychange', syncMotion);
+    reduceMotion.addEventListener('change', syncMotion);
+    resize();
+    syncMotion();
+  }
+
+  mountBrand();
+  restrictPreviewForms();
+  mountSnow();
+})();

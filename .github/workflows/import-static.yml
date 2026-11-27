@@ -1,0 +1,48 @@
+name: Import static site
+
+on:
+  push:
+    branches:
+      - pages-import
+    paths:
+      - .github/workflows/import-static.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Copy the static site into main
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/orchestras-publish"
+          git worktree add --detach "$target" origin/main
+          python3 - "$target" <<'PY'
+          from pathlib import Path
+          import sys
+          from zipfile import ZipFile
+          target = Path(sys.argv[1])
+          bundles = sorted(Path().glob("site-part-*.zip"))
+          assert len(bundles) == 3
+          for bundle in bundles:
+              with ZipFile(bundle) as archive:
+                  paths = [Path(member) for member in archive.namelist()]
+                  assert all(not p.is_absolute() and ".." not in p.parts for p in paths)
+                  archive.extractall(target)
+          for path in ("index.html", ".nojekyll", "gsocenter/index.html", "estradacenter/index.html", "dumatower/index.html"):
+              assert (target / path).is_file()
+          PY
+          git -C "$target" config user.name "github-actions[bot]"
+          git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$target" add --all
+          if git -C "$target" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$target" commit -m "Add New Year demo pages"
+          git -C "$target" push origin HEAD:refs/heads/main

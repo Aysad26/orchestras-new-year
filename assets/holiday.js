@@ -10,6 +10,73 @@
     tower: { selector: 'header .logo-img img', file: 'tower-ornaments.png', nativeWidth: 169, referenceWidth: 80, x: -28, y: -10, replace: true },
   }[site];
 
+  // Light centers and ornament cutouts use the original PNG coordinates.
+  const estradaBulbs = [
+    { center: [77, 52], period: 8.2, delay: -2.0 },
+    { center: [183, 43], period: 9.1, delay: -6.6 },
+    { center: [265, 60], period: 7.6, delay: -3.1 },
+    { center: [343, 64], period: 10.2, delay: -8.3 },
+    { center: [441, 59], period: 8.9, delay: -4.4 },
+    { center: [519, 64], period: 9.8, delay: -1.3 },
+    { center: [587, 59], period: 8.4, delay: -5.9 },
+    { center: [657, 64], period: 9.5, delay: -2.4 },
+    { center: [714, 70], period: 7.7, delay: -5.6 },
+  ];
+  const towerBaubles = [
+    {
+      anchor: [124.5, 3], turn: 3.2, period: 8.6, delay: -3.1,
+      outline: [[92, 0], [137, 0], [137, 110], [153, 116], [153, 187], [92, 187]],
+    },
+    {
+      anchor: [176.5, 3], turn: 3.0, period: 7.2, delay: -5.3,
+      outline: [[138, 0], [214, 0], [214, 97], [208, 108], [138, 108]],
+    },
+    {
+      anchor: [236, 3], turn: 3.4, period: 7.9, delay: -1.7,
+      outline: [[222, 0], [267, 0], [267, 146], [207, 146], [207, 104], [214, 96], [222, 86]],
+    },
+  ];
+
+  function addBrandDetails(decoration, art) {
+    if (site === 'gso') {
+      const star = new Image();
+      star.className = 'holiday-star';
+      star.alt = '';
+      star.src = '../assets/art/gso-champagne-star.png';
+      decoration.prepend(star);
+      return;
+    }
+
+    decoration.style.setProperty('--holiday-brand-art', `url("${art.src}")`);
+
+    function addLayer(name, period, delay) {
+      const layer = document.createElement('span');
+      layer.className = `holiday-brand-layer ${name}`;
+      layer.style.setProperty('--holiday-period', `${period}s`);
+      layer.style.setProperty('--holiday-delay', `${delay}s`);
+      decoration.append(layer);
+      return layer;
+    }
+
+    if (site === 'estrada') {
+      for (const { center: [x, y], period, delay } of estradaBulbs) {
+        const bulb = addLayer('holiday-bulb', period, delay);
+        bulb.style.setProperty('--holiday-bulb-center', `${x / 750 * 100}% ${y / 300 * 100}%`);
+      }
+    }
+
+    if (site === 'tower') {
+      const position = ([x, y]) => `${x / 507 * 100}% ${y / 297 * 100}%`;
+      for (const { anchor, turn, period, delay, outline } of towerBaubles) {
+        const bauble = addLayer('holiday-bauble', period, delay);
+        bauble.style.clipPath = `polygon(${outline.map(position).join(', ')})`;
+        bauble.style.transformOrigin = position(anchor);
+        bauble.style.setProperty('--holiday-turn', `${turn}deg`);
+      }
+      decoration.classList.add('holiday-tower-decoration');
+    }
+  }
+
   function imageBox(image) {
     const box = image.getBoundingClientRect();
     const ratio = image.naturalWidth / image.naturalHeight;
@@ -26,18 +93,21 @@
       if (!host) return;
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       host.style.overflow = 'visible';
-      const decoration = new Image();
+      const decoration = document.createElement('span');
       decoration.className = 'holiday-decoration';
-      decoration.alt = '';
       decoration.setAttribute('aria-hidden', 'true');
       decoration.hidden = true;
+      const art = new Image();
+      art.className = 'holiday-decoration-art';
+      art.alt = '';
+      decoration.append(art);
 
       let nextLayout;
       function layout() {
         nextLayout = 0;
         const originalBox = imageBox(original);
         const hostBox = host.getBoundingClientRect();
-        if (!originalBox.width || !hostBox.width || !decoration.naturalWidth) {
+        if (!originalBox.width || !hostBox.width || !art.naturalWidth) {
           decoration.hidden = true;
           original.classList.remove('holiday-original-hidden');
           return;
@@ -56,9 +126,10 @@
         if (!nextLayout) nextLayout = requestAnimationFrame(layout);
       }
 
-      decoration.addEventListener('load', requestLayout);
+      art.addEventListener('load', requestLayout);
       original.addEventListener('load', requestLayout);
-      decoration.src = `../assets/art/${brand.file}`;
+      art.src = `../assets/art/${brand.file}`;
+      addBrandDetails(decoration, art);
       host.append(decoration);
       new ResizeObserver(requestLayout).observe(original);
       window.addEventListener('resize', requestLayout, { passive: true });

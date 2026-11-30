@@ -36,6 +36,13 @@
   margin: 0;
 }
 
+[data-holiday-site="gso"] .holiday-decoration::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("art/gso-garland-glitter.png") center / 100% 100% no-repeat;
+}
+
 .holiday-brand-layer {
   position: absolute;
   inset: 0;
@@ -50,14 +57,14 @@
   .holiday-bulb {
     clip-path: inset(0 0 74.7% 0);
     mask-image: radial-gradient(ellipse 3.1% 8.7% at var(--holiday-bulb-center), black 24%, transparent 100%);
-    filter: brightness(.57);
+    filter: brightness(.38);
     animation: holiday-twinkle var(--holiday-period) ease-in-out var(--holiday-delay) infinite;
   }
 }
 
 @keyframes holiday-twinkle {
-  0%, 15%, 85%, 100% { opacity: .02; }
-  43%, 55% { opacity: .81; }
+  0%, 14%, 83%, 100% { opacity: .02; }
+  35%, 57% { opacity: .93; }
 }
 
 .holiday-tower-decoration .holiday-decoration-art {

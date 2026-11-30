@@ -12,15 +12,15 @@
 
   // Light centers and ornament cutouts use the original PNG coordinates.
   const estradaBulbs = [
-    { center: [77, 52], period: 8.2, delay: -2.0 },
-    { center: [183, 43], period: 9.1, delay: -6.6 },
-    { center: [265, 60], period: 7.6, delay: -3.1 },
-    { center: [343, 64], period: 10.2, delay: -8.3 },
-    { center: [441, 59], period: 8.9, delay: -4.4 },
-    { center: [519, 64], period: 9.8, delay: -1.3 },
-    { center: [587, 59], period: 8.4, delay: -5.9 },
-    { center: [657, 64], period: 9.5, delay: -2.4 },
-    { center: [714, 70], period: 7.7, delay: -5.6 },
+    { center: [77, 52], period: 5.6, delay: -0.7 },
+    { center: [183, 43], period: 6.4, delay: -2.8 },
+    { center: [265, 60], period: 5.9, delay: -4.5 },
+    { center: [343, 64], period: 7.1, delay: -1.8 },
+    { center: [441, 59], period: 6.1, delay: -3.4 },
+    { center: [519, 64], period: 6.7, delay: -5.2 },
+    { center: [587, 59], period: 5.7, delay: -1.2 },
+    { center: [657, 64], period: 6.3, delay: -3.1 },
+    { center: [714, 70], period: 5.5, delay: -4.5 },
   ];
   const towerBaubles = [
     {

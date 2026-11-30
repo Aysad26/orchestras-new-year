@@ -87,9 +87,9 @@
   }
 
   const planes = [
-    { share: .5, low: 2, high: 4.3, fall: 17, sway: 7, opacity: .53, flake: false },
-    { share: .35, low: 5, high: 10, fall: 31, sway: 11, opacity: .82, flake: true },
-    { share: .15, low: 11, high: 19, fall: 49, sway: 16, opacity: .85, flake: true },
+    { share: .45, low: 2.6, high: 5.4, fall: 17, sway: 7, opacity: .53, flake: false },
+    { share: .38, low: 8, high: 15, fall: 31, sway: 11, opacity: .82, flake: true },
+    { share: .17, low: 16, high: 25, fall: 49, sway: 16, opacity: .85, flake: true },
   ];
   const shades = {
     ice: ['#a3c9df', '#f6fbff'],
@@ -173,7 +173,7 @@
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       ink.setTransform(density, 0, 0, density, 0, 0);
-      const total = Math.max(23, Math.min(84, Math.round(width * height / 20000)));
+      const total = Math.max(26, Math.min(96, Math.round(width * height / 17400)));
       particles = planes.flatMap(plane => Array.from({ length: Math.round(total * plane.share) }, () => particle(plane, true)));
       draw(0, false);
     }

@@ -163,13 +163,14 @@
     { share: .17, low: 16, high: 25, fall: 49, sway: 16, opacity: .85, flake: true },
   ];
   const shades = {
-    ice: ['#a3c9df', '#f6fbff'],
-    white: ['#ffffff', '#849db5'],
-    stage: ['#fff4ff', '#795e82'],
-    tower: ['#eefaff', '#557e9b'],
+    ice: { fill: '#a3c9df', edge: '#f6fbff' },
+    gold: { fill: '#b17c24', edge: '#795119', edgeWidth: 8, edgeOpacity: .94 },
+    champagne: { fill: '#f8d687', edge: '#855b28', edgeWidth: 8, edgeOpacity: .94 },
+    stage: { fill: '#fff4ff', edge: '#795e82' },
+    tower: { fill: '#eefaff', edge: '#557e9b' },
   };
 
-  function makeSprite(colors, flake) {
+  function makeSprite({ fill, edge, edgeWidth = 6, edgeOpacity = .67 }, flake) {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 64;
     const ink = sprite.getContext('2d');
@@ -177,7 +178,7 @@
     ink.lineCap = 'round';
     ink.lineJoin = 'round';
     if (!flake) {
-      ink.fillStyle = colors[0];
+      ink.fillStyle = fill;
       ink.beginPath();
       ink.arc(0, 0, 23, 0, Math.PI * 2);
       ink.fill();
@@ -196,11 +197,11 @@
       pattern.lineTo(...point(0, -11.5));
       pattern.lineTo(...point(5.3, -7));
     }
-    ink.strokeStyle = colors[1];
-    ink.globalAlpha = .67;
-    ink.lineWidth = 6;
+    ink.strokeStyle = edge;
+    ink.globalAlpha = edgeOpacity;
+    ink.lineWidth = edgeWidth;
     ink.stroke(pattern);
-    ink.strokeStyle = colors[0];
+    ink.strokeStyle = fill;
     ink.globalAlpha = 1;
     ink.lineWidth = 3.5;
     ink.stroke(pattern);
@@ -216,6 +217,7 @@
     if (!ink) return;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const sprites = new Map(Object.entries(shades).map(([type, colors]) => [type, [makeSprite(colors, false), makeSprite(colors, true)]]));
+    const defaultPalette = { gso: 'gold', estrada: 'stage', tower: 'tower' }[site] ?? 'ice';
     const hero = document.querySelector('.main-screen, .slider_area');
     const footer = document.querySelector('footer, .footer');
     const towerNotice = site === 'tower' ? document.querySelector('.slider_area + .container') : null;
@@ -270,8 +272,8 @@
         if (logoBox && p.x >= logoBox.left - 7 && p.x <= logoBox.right + 7 && p.y >= logoBox.top - 7 && p.y <= logoBox.bottom + 21) continue;
         if (site === 'gso' && width > 768 && p.x < 79) continue;
         if (site === 'estrada' && width > 768 && p.x < 79) continue;
-        let palette = site === 'estrada' ? 'stage' : site === 'tower' ? 'tower' : 'ice';
-        if (site === 'gso' && (p.y >= footerTop || (heroBox && p.y >= heroBox.top && p.y < heroBox.top + heroBox.height * .54))) palette = 'white';
+        let palette = defaultPalette;
+        if (site === 'gso' && (p.y >= footerTop || (heroBox && p.y >= heroBox.top && p.y < heroBox.top + heroBox.height * .54))) palette = 'champagne';
         if (site === 'tower' && notice && p.y > notice.top && p.y < notice.bottom) palette = 'ice';
         const sprite = sprites.get(palette)[p.plane.flake ? 1 : 0];
         ink.globalAlpha = p.opacity * (moving ? 1 : .55);

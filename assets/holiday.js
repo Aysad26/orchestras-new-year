@@ -162,15 +162,17 @@
     { share: .38, low: 8, high: 15, fall: 31, sway: 11, opacity: .82, flake: true },
     { share: .17, low: 16, high: 25, fall: 49, sway: 16, opacity: .85, flake: true },
   ];
+  const standardForks = [[7.5, -15, -20.2], [5.3, -7, -11.5]];
+  const goldForks = [[6.3, -15.8, -21.5], [3.8, -8.6, -13.1]];
   const shades = {
     ice: { fill: '#a3c9df', edge: '#f6fbff' },
-    gold: { fill: '#b17c24', edge: '#795119', edgeWidth: 8, edgeOpacity: .94 },
-    champagne: { fill: '#f8d687', edge: '#855b28', edgeWidth: 8, edgeOpacity: .94 },
+    gold: { fill: '#9d6921', forks: goldForks, lineWidth: 3.8 },
+    champagne: { fill: '#f8d687', forks: goldForks, lineWidth: 3.8 },
     stage: { fill: '#fff4ff', edge: '#795e82' },
     tower: { fill: '#eefaff', edge: '#557e9b' },
   };
 
-  function makeSprite({ fill, edge, edgeWidth = 6, edgeOpacity = .67 }, flake) {
+  function makeSprite({ fill, edge, forks = standardForks, lineWidth = 3.5 }, flake) {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 64;
     const ink = sprite.getContext('2d');
@@ -190,20 +192,21 @@
       const point = (x, y) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)];
       pattern.moveTo(0, 0);
       pattern.lineTo(...point(0, -25));
-      pattern.moveTo(...point(-7.5, -15));
-      pattern.lineTo(...point(0, -20.2));
-      pattern.lineTo(...point(7.5, -15));
-      pattern.moveTo(...point(-5.3, -7));
-      pattern.lineTo(...point(0, -11.5));
-      pattern.lineTo(...point(5.3, -7));
+      for (const [spread, tip, joint] of forks) {
+        pattern.moveTo(...point(-spread, tip));
+        pattern.lineTo(...point(0, joint));
+        pattern.lineTo(...point(spread, tip));
+      }
     }
-    ink.strokeStyle = edge;
-    ink.globalAlpha = edgeOpacity;
-    ink.lineWidth = edgeWidth;
-    ink.stroke(pattern);
+    if (edge) {
+      ink.strokeStyle = edge;
+      ink.globalAlpha = .67;
+      ink.lineWidth = 6;
+      ink.stroke(pattern);
+    }
     ink.strokeStyle = fill;
     ink.globalAlpha = 1;
-    ink.lineWidth = 3.5;
+    ink.lineWidth = lineWidth;
     ink.stroke(pattern);
     return sprite;
   }
